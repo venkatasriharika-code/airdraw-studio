@@ -22,14 +22,14 @@ generated_jobs/
 forai/
 camera_status.json
 studio_startup_error.log
-checkpoints/*
-!checkpoints/sketch_classifier_best.pth
-!checkpoints/sketch_classifier_int8.ts
-!checkpoints/sketch_classifier_int8.json
-!checkpoints/clip_vision_int8.onnx
-!checkpoints/clip_object_labels.npz
-!checkpoints/clip_sketch_labels.npz
-!checkpoints/sketch_examples.npz
+models/checkpoints/*
+!models/checkpoints/sketch_classifier_best.pth
+!models/checkpoints/sketch_classifier_int8.ts
+!models/checkpoints/sketch_classifier_int8.json
+!models/checkpoints/clip_vision_int8.onnx
+!models/checkpoints/clip_object_labels.npz
+!models/checkpoints/clip_sketch_labels.npz
+!models/checkpoints/sketch_examples.npz
 
 assets/video_candidates/
 assets/videos/
@@ -37,5 +37,5 @@ assets/references/butterfly*
 assets/references/sunflower_front*
 POLLINATIONS_UPGRADE.md
 
-sunflower_video.py
-extend_demo_clips.py
+!docs/*.png
+!docs/*.mp4

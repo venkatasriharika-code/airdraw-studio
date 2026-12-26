@@ -5,12 +5,12 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cv2
 import numpy as np
-from sketch_retrieval import normalize_ink, sketch_views, SketchRetrieval
+from airdraw.recognition.sketch_retrieval import normalize_ink, sketch_views, SketchRetrieval
 
 
 class VisualTrackingTests(unittest.TestCase):
     def test_all_five_fingertips_are_violet(self):
-        from hand_tracker import HandTracker
+        from airdraw.gesture.hand_tracker import HandTracker
         points = [SimpleNamespace(x=(i%5+1)/7, y=(i//5+1)/7) for i in range(21)]
         result = SimpleNamespace(hand_landmarks=[points])
         frame = np.zeros((280,280,3), np.uint8)
@@ -40,15 +40,15 @@ class VisualTrackingTests(unittest.TestCase):
         self.assertIsNotNone(sketch_views(fill)[1])
 
     def test_index_recognizes_airplane_example(self):
-        from demo_sketches import make_sample
+        from airdraw.ui.demo_sketches import make_sample
         guesses = SketchRetrieval().classify(make_sample('Airplane'),3)
         self.assertIn('airplane',[name for name,_ in guesses])
 
     def test_colored_examples_offer_expected_categories(self):
-        from demo_sketches import make_sample
-        from sketch_classifier import SketchClassifier
+        from airdraw.ui.demo_sketches import make_sample
+        from airdraw.recognition.sketch_classifier import SketchClassifier
         root = Path(__file__).resolve().parents[1]
-        classifier = SketchClassifier(str(root/'checkpoints/sketch_classifier_best.pth'))
+        classifier = SketchClassifier(str(root/'models/checkpoints/sketch_classifier_best.pth'))
         for sample, category in [('Airplane','airplane'), ('House','house'), ('Sunflower','flower')]:
             classifier.classify(make_sample(sample))
             self.assertIn(category, [name for name,_ in classifier.top_predictions])

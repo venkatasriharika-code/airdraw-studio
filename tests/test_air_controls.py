@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(os.environ.get('AIRDRAW_ROOT', Path(__file__).resolve().parents[1]))))
 import numpy as np
-from air_controls import AIR_BAR, AIR_TOOLS, toolbar_index, drawing_point, compose_air_frame
-from canvas import SketchCanvas
+from airdraw.gesture.air_controls import AIR_BAR, AIR_TOOLS, toolbar_index, drawing_point, compose_air_frame
+from airdraw.ui.canvas import SketchCanvas
 
 
 class AirControlsTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from camera_capture import camera_preview, CameraEnhancer
+from airdraw.gesture.camera_capture import camera_preview, CameraEnhancer
 
 class CameraPreviewTests(unittest.TestCase):
     def test_fill_and_fit_preserve_output_size(self):

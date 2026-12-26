@@ -1,8 +1,8 @@
 import unittest
 import cv2
 import numpy as np
-from gesture_machine import GestureStateMachine
-from shape_correction import correct_shapes
+from airdraw.gesture.gesture_machine import GestureStateMachine
+from airdraw.recognition.shape_correction import correct_shapes
 
 
 class DrawingImprovementTests(unittest.TestCase):

@@ -6,7 +6,7 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from sketch_motion_color import SketchMotionColor, color_video, correction_maps, preview_frame, sketch_color_map
+from airdraw.generation.sketch_motion_color import SketchMotionColor, color_video, correction_maps, preview_frame, sketch_color_map
 
 
 class SketchMotionColorTests(unittest.TestCase):
@@ -59,7 +59,7 @@ class SketchMotionColorTests(unittest.TestCase):
             def release(inner):
                 pass
 
-        with patch('sketch_motion_color.cv2.VideoCapture', side_effect=lambda _: Frames(15)):
+        with patch('airdraw.generation.sketch_motion_color.cv2.VideoCapture', side_effect=lambda _: Frames(15)):
             maps = correction_maps('source.mp4', (12, self.rect, self.mask), self.sketch, False)
             self.assertEqual(set(maps), set(range(4, 13)))
             np.testing.assert_array_equal(maps[12][0], self.mask)

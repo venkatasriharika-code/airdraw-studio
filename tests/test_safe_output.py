@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from safe_output import write_bytes_atomic
+from airdraw.generation.safe_output import write_bytes_atomic
 
 
 class SafeOutputTests(unittest.TestCase):
@@ -11,7 +11,7 @@ class SafeOutputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'result.bin'
             path.write_bytes(b'original')
-            with patch('safe_output.os.fsync', side_effect=OSError('disk full')):
+            with patch('airdraw.generation.safe_output.os.fsync', side_effect=OSError('disk full')):
                 with self.assertRaises(OSError):
                     write_bytes_atomic(path, b'new')
             self.assertEqual(path.read_bytes(), b'original')
@@ -22,12 +22,12 @@ class SafeOutputTests(unittest.TestCase):
 
     def test_job_bundle_preserves_existing_file_on_failure(self):
         import zipfile
-        from free_video_job import write_job_bundle
+        from airdraw.generation.free_video_job import write_job_bundle
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'job.zip'
             path.write_bytes(b'original')
             files = {'scene.png': b'image', 'prompt.txt': 'Cat turns'}
-            with patch('safe_output.os.fsync', side_effect=OSError('disk full')):
+            with patch('airdraw.generation.safe_output.os.fsync', side_effect=OSError('disk full')):
                 with self.assertRaises(OSError):
                     write_job_bundle(path, files)
             self.assertEqual(path.read_bytes(), b'original')

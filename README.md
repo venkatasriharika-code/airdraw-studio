@@ -92,7 +92,25 @@ No dedicated GPU is required to request video: AirDraw can use the hosted Lightr
 
 ### Training
 
-To rebuild the sketch classifier from QuickDraw data, install `requirements-training.txt`, then use `download_sketch_data.py`, `train_sketch_classifier.py` and `build_sketch_index.py`. `kaggle_training.ipynb` is also available.
+To rebuild the sketch classifier from QuickDraw data, install the training dependencies and run the modules from the repository root.
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -r requirements-training.txt
+.\venv\Scripts\python.exe -m training.download_sketch_data
+.\venv\Scripts\python.exe -m training.train_sketch_classifier
+.\venv\Scripts\python.exe -m training.build_sketch_index
+```
+
+The training notebook is in [notebooks/kaggle_training.ipynb](notebooks/kaggle_training.ipynb).
+
+### Project layout
+
+- `airdraw/` contains the desktop app and its gesture, recognition, generation and UI modules.
+- `scripts/` contains diagnostics and maintenance commands. Run Python scripts as modules from the repository root, for example `python -m scripts.verify_runtime`.
+- `training/` contains model training and preparation code.
+- `notebooks/` contains the Colab and Kaggle notebooks.
+- `models/` contains the hand landmark model and recognition checkpoints.
+- `tests/`, `assets/` and `docs/` contain tests, application assets and documentation.
 
 ## ⚠️ Limitations
 

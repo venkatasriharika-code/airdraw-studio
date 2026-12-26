@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
-from canvas import SketchCanvas
-from tool_icons import tool_icon
+from airdraw.ui.canvas import SketchCanvas
+from airdraw.ui.tool_icons import tool_icon
 
 class BrushTests(unittest.TestCase):
     def test_icons_and_sizes(self):

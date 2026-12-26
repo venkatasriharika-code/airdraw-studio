@@ -7,13 +7,13 @@ from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
-import ltx_video
+import airdraw.generation.ltx_video as ltx_video
 
 
 class LtxVideoTests(unittest.TestCase):
     def test_transient_transfer_retries_without_resubmitting_job(self):
         operation = MagicMock(side_effect=[ltx_video.requests.ConnectionError(), 'ok'])
-        with patch('ltx_video.time.sleep') as sleep:
+        with patch('airdraw.generation.ltx_video.time.sleep') as sleep:
             result = ltx_video._retry_transfer(operation, time.monotonic() + 30)
         self.assertEqual(result, 'ok')
         self.assertEqual(operation.call_count, 2)
@@ -56,7 +56,7 @@ class LtxVideoTests(unittest.TestCase):
         client.post.side_effect = [upload, job]
         client.get.side_effect = [stream, download]
         image = np.zeros((32, 32, 3), np.uint8)
-        with patch('generated_video.decode_video', return_value=([image], 24)):
+        with patch('airdraw.generation.generated_video.decode_video', return_value=([image], 24)):
             ltx_video.generate_ai_video(image, 'cat', session=client, provider='ltx23')
         self.assertTrue(client.post.call_args.args[0].endswith('/generate_video'))
         self.assertEqual(len(client.post.call_args.kwargs['json']['data']), 8)
@@ -76,7 +76,7 @@ class LtxVideoTests(unittest.TestCase):
         client.post.side_effect = [upload, job]
         client.get.side_effect = [stream, download]
         image = np.zeros((32, 32, 3), np.uint8)
-        with patch('generated_video.decode_video', return_value=([image], 24)):
+        with patch('airdraw.generation.generated_video.decode_video', return_value=([image], 24)):
             data, frames, fps = ltx_video.generate_ai_video(image, 'airplane', session=client)
         self.assertEqual((data, len(frames), fps), (b'video', 1, 24))
         self.assertIn('/gradio_api/call/image_to_video', client.post.call_args.args[0])

@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from motion_guidance import suggest_motion
+from airdraw.generation.motion_guidance import suggest_motion
 
 
 class MotionGuidanceTests(unittest.TestCase):
@@ -38,7 +38,7 @@ class MotionGuidanceTests(unittest.TestCase):
     def test_notebook_preserves_entire_reference(self):
         from PIL import Image, ImageOps, ImageFilter
         notebook = json.loads((Path(__file__).resolve().parents[1] /
-                               'airdraw_free_video_kaggle.ipynb').read_text(encoding='utf-8'))
+                               'notebooks/airdraw_free_video_kaggle.ipynb').read_text(encoding='utf-8'))
         source = next(''.join(c['source']) for c in notebook['cells']
                       if 'def prepare_scene' in ''.join(c['source']))
         helper = source[source.index('def prepare_scene'):source.index('if not torch.cuda')]

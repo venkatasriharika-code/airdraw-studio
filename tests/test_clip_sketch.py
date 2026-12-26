@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import numpy as np
-from clip_sketch import preprocess, blend_probabilities, open_label_suggestion
+from airdraw.recognition.clip_sketch import preprocess, blend_probabilities, open_label_suggestion
 
 
 class ClipSketchTests(unittest.TestCase):
@@ -26,12 +26,12 @@ class ClipSketchTests(unittest.TestCase):
         self.assertTrue(np.all(result>=0))
 
     def test_filled_suggestions_and_fallback(self):
-        from sketch_classifier import SketchClassifier
-        from demo_sketches import make_sample
+        from airdraw.recognition.sketch_classifier import SketchClassifier
+        from airdraw.ui.demo_sketches import make_sample
         root=Path(__file__).resolve().parents[1]
-        model=SketchClassifier(str(root/'checkpoints/sketch_classifier_best.pth'))
+        model=SketchClassifier(str(root/'models/checkpoints/sketch_classifier_best.pth'))
         model.classify(make_sample('Sunflower'))
         self.assertIn('sunflower',[n for n,_ in model.top_predictions])
-        fallback=SketchClassifier(str(root/'checkpoints/sketch_classifier_best.pth'))
-        with patch('clip_sketch.ClipSketch',side_effect=RuntimeError('Unavailable')):
+        fallback=SketchClassifier(str(root/'models/checkpoints/sketch_classifier_best.pth'))
+        with patch('airdraw.recognition.clip_sketch.ClipSketch',side_effect=RuntimeError('Unavailable')):
             self.assertIsNotNone(fallback.classify(make_sample('House'))[0])

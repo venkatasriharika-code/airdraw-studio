@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from demo_sketches import make_sample
-from personal_sketches import PersonalSketches
+from airdraw.ui.demo_sketches import make_sample
+from airdraw.recognition.personal_sketches import PersonalSketches
 
 
 class PersonalSketchTests(unittest.TestCase):
