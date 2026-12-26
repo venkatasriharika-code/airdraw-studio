@@ -1,0 +1,6 @@
+# Optional dependencies for training, plotting, and the local style-transfer pipeline.
+-r requirements.txt
+tqdm
+matplotlib
+seaborn
+torchvision

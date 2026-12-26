@@ -1,0 +1,13 @@
+{
+  "checkpoint_sha256": "5df50cc3cceb6e97889714d05481f8d9911bf907d8bc87aed561b5c7cbd45749",
+  "engine": "onednn",
+  "validation_count": 338,
+  "float": [
+    300,
+    321
+  ],
+  "int8": [
+    301,
+    324
+  ]
+}

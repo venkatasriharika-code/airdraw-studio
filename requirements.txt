@@ -1,0 +1,13 @@
+opencv-python>=4.10,<5
+mediapipe
+numpy
+requests
+torch
+onnxruntime>=1.20,<2
+scikit-learn
+Pillow
+replicate
+huggingface_hub
+pip-system-certs
+imageio-ffmpeg>=0.6,<1
+truststore>=0.10,<1
