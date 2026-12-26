@@ -119,3 +119,7 @@ The training notebook is in [notebooks/kaggle_training.ipynb](notebooks/kaggle_t
 - Hosted services may be busy or unavailable.
 
 Camera frames are processed locally for hand tracking.
+
+## © Copyright
+
+See [LICENSE](LICENSE) for the all-rights-reserved notice.
