@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import Mock, patch
 import cv2
 import numpy as np
-from scene_service import create_scene, create_text_scene, prepare_sketch_reference, color_layout_hint
+from airdraw.generation.scene_service import create_scene, create_text_scene, prepare_sketch_reference, color_layout_hint
 
 class SceneServiceTests(unittest.TestCase):
     def setUp(self):
@@ -10,19 +10,19 @@ class SceneServiceTests(unittest.TestCase):
         cv2.circle(self.sketch,(50,50),20,(0,255,255),-1)
 
     def test_text_provider_uses_anonymous_text_only(self):
-        with patch('scene_service.FreeAIClient._horde_img2img', return_value=self.sketch) as horde:
+        with patch('airdraw.generation.scene_service.FreeAIClient._horde_img2img', return_value=self.sketch) as horde:
             image, provider = create_text_scene(self.sketch, 'A yellow flower')
         self.assertIs(image, self.sketch)
         self.assertEqual(provider, 'AI Horde anonymous')
         self.assertIsNone(horde.call_args.args[0])
 
     def test_free_queue_failure_is_reported(self):
-        with patch('scene_service.FreeAIClient._horde_img2img', return_value=None):
+        with patch('airdraw.generation.scene_service.FreeAIClient._horde_img2img', return_value=None):
             with self.assertRaisesRegex(RuntimeError, 'unavailable or busy'):
                 create_text_scene(self.sketch, 'A flower')
 
     def test_sketch_guidance_never_uses_paid_provider(self):
-        with patch('scene_service.FreeAIClient._horde_img2img',return_value=self.sketch) as horde:
+        with patch('airdraw.generation.scene_service.FreeAIClient._horde_img2img',return_value=self.sketch) as horde:
             image, provider=create_scene(self.sketch,'A flower')
         self.assertIs(image,self.sketch)
         self.assertEqual(provider,'AI Horde anonymous')
@@ -49,7 +49,7 @@ class SceneServiceTests(unittest.TestCase):
         self.assertEqual(color_layout_hint(np.full_like(sketch, 255)), '')
 
     def test_no_fake_result_on_timeout(self):
-        with patch('scene_service.FreeAIClient._horde_img2img',return_value=None):
+        with patch('airdraw.generation.scene_service.FreeAIClient._horde_img2img',return_value=None):
             with self.assertRaisesRegex(RuntimeError,'queue'):
                 create_scene(self.sketch,'A flower')
 

@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(os.environ.get('AIRDRAW_ROOT', Path(__file__).resolve().parents[1]))))
 import numpy as np
 import cv2
-from generated_video import generate_motion, image_data_uri, decode_video, MODEL_URL
+from airdraw.generation.generated_video import generate_motion, image_data_uri, decode_video, MODEL_URL
 
 
 def response(payload, ok=True, status=200):
@@ -37,8 +37,8 @@ class VideoTests(unittest.TestCase):
         http.get.return_value = response({'status': 'succeeded', 'output': 'https://example.org/video.mp4'})
         download = Mock(content=b'original mp4')
         frames = [self.image, self.image]
-        with patch('replicate_api.time.sleep'), patch('replicate_api.requests.get', return_value=download) as fetch, \
-             patch('generated_video.decode_video', return_value=(frames, 16)):
+        with patch('airdraw.generation.replicate_api.time.sleep'), patch('airdraw.generation.replicate_api.requests.get', return_value=download) as fetch, \
+             patch('airdraw.generation.generated_video.decode_video', return_value=(frames, 16)):
             data, preview, fps = generate_motion(self.image, 'A flower opens', token='test', session=http)
         self.assertEqual(data, b'original mp4')
         self.assertEqual(fps, 16)

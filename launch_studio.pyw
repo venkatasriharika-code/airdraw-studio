@@ -7,7 +7,7 @@ os.chdir(Path(__file__).resolve().parent)
 try:
     import truststore
     truststore.inject_into_ssl()
-    from studio import run
+    from airdraw.studio import run
     import sys
     run(start_camera="--camera" in sys.argv)
 except Exception:

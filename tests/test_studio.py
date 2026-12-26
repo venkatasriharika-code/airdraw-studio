@@ -10,9 +10,9 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import numpy as np
-from canvas import SketchCanvas
-from demo_sketches import make_sample, animate
-from gesture_machine import GestureStateMachine
+from airdraw.ui.canvas import SketchCanvas
+from airdraw.ui.demo_sketches import make_sample, animate
+from airdraw.gesture.gesture_machine import GestureStateMachine
 
 
 class CanvasTests(unittest.TestCase):
@@ -48,7 +48,7 @@ class GestureTests(unittest.TestCase):
         self.assertIsNone(machine.update(points, 'ROCK'))
         machine.update(None)
         self.assertEqual(machine.update(points, 'ROCK'), 'submit')
-        with patch('gesture_machine.time.time', side_effect=[10, 12, 15, 16]):
+        with patch('airdraw.gesture.gesture_machine.time.time', side_effect=[10, 12, 15, 16]):
             self.assertIsNone(machine.update(points, 'FIST'))
             self.assertEqual(machine.update(points, 'FIST'), 'clear')
             self.assertIsNone(machine.update(points, 'FIST'))
@@ -58,13 +58,13 @@ class GestureTests(unittest.TestCase):
 class StudioTests(unittest.TestCase):
     def setUp(self):
         import tkinter as tk
-        from studio import Studio
+        from airdraw.studio import Studio
         self.root = tk.Tk()
         self.root.withdraw()
         self.studio = Studio(self.root)
-        self.clip_patch = patch('video_library.load_clip', return_value=None)
+        self.clip_patch = patch('airdraw.generation.video_library.load_clip', return_value=None)
         self.clip_patch.start()
-        self.search_patch = patch('visual_footage.find_matching_video', return_value=None)
+        self.search_patch = patch('airdraw.generation.visual_footage.find_matching_video', return_value=None)
         self.search_patch.start()
         self.root.update()
 
@@ -110,13 +110,13 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(s.view, 'canvas')
 
     def test_image_video_pipeline_and_failure(self):
-        with patch('direct_generation.generate_image', side_effect=lambda subject, sketch: (sketch.copy(), '')):
+        with patch('airdraw.generation.direct_generation.generate_image', side_effect=lambda subject, sketch: (sketch.copy(), '')):
             self.studio.load_sample('Airplane')
             self.studio.generate(False)
             self.wait_until(lambda: not self.studio.busy)
         self.assertEqual(len(self.studio.gallery), 1)
         self.assertEqual(self.studio.last_still[0], self.studio.revision)
-        with patch('direct_generation.generate_image', side_effect=RuntimeError('Network unavailable')):
+        with patch('airdraw.generation.direct_generation.generate_image', side_effect=RuntimeError('Network unavailable')):
             self.studio.generate(False)
             self.wait_until(lambda: not self.studio.busy)
         self.assertIn('Network unavailable', self.studio.status.cget('text'))
@@ -138,7 +138,7 @@ class StudioTests(unittest.TestCase):
         s.load_sample('House')
         image = s.paper.get_sketch()
         s.last_still = (s.revision, image, 'house')
-        with patch('ltx_video.generate_ai_video', return_value=(b'video', [image, image], 24)) as render, \
+        with patch('airdraw.generation.ltx_video.generate_ai_video', return_value=(b'video', [image, image], 24)) as render, \
              patch('webbrowser.open') as browser:
             s.generate(True)
             self.wait_until(lambda: not s.busy)
@@ -153,7 +153,7 @@ class StudioTests(unittest.TestCase):
         self.clip_patch = None
         s = self.studio
         s.load_sample('Computer')
-        with patch('ltx_video.generate_ai_video') as gpu:
+        with patch('airdraw.generation.ltx_video.generate_ai_video') as gpu:
             s.generate(True)
             self.wait_until(lambda: not s.busy)
         gpu.assert_not_called()
@@ -166,7 +166,7 @@ class StudioTests(unittest.TestCase):
         s = self.studio
         s.load_sample('Sunflower')
         s.subject.set('flower')
-        with patch('ltx_video.generate_ai_video') as gpu:
+        with patch('airdraw.generation.ltx_video.generate_ai_video') as gpu:
             s.generate(True)
             self.wait_until(lambda: not s.busy)
         gpu.assert_not_called()
@@ -190,8 +190,8 @@ class StudioTests(unittest.TestCase):
         s = self.studio
         s.load_sample('Airplane')
         image = s.paper.get_sketch()
-        with patch('direct_generation.generate_image', return_value=(image, '')) as generate, \
-             patch('ltx_video.generate_ai_video', return_value=(b'video', [image, image], 24)) as render, \
+        with patch('airdraw.generation.direct_generation.generate_image', return_value=(image, '')) as generate, \
+             patch('airdraw.generation.ltx_video.generate_ai_video', return_value=(b'video', [image, image], 24)) as render, \
              patch('webbrowser.open') as browser:
             s.generate(True)
             self.wait_until(lambda: not s.busy)
@@ -200,13 +200,13 @@ class StudioTests(unittest.TestCase):
         browser.assert_not_called()
 
     def test_video_gpu_failure_reports_error_without_fake_video(self):
-        from ltx_video import VideoGenerationError
+        from airdraw.generation.ltx_video import VideoGenerationError
         s = self.studio
         s.load_sample('House')
         image = s.paper.get_sketch()
         s.last_still = (s.revision, image, 'house')
-        with patch('ltx_video.generate_ai_video', side_effect=VideoGenerationError('quota')), \
-             patch('photo_motion.render_motion') as preview, \
+        with patch('airdraw.generation.ltx_video.generate_ai_video', side_effect=VideoGenerationError('quota')), \
+             patch('airdraw.generation.photo_motion.render_motion') as preview, \
              patch('webbrowser.open') as browser:
             s.generate(True)
             self.wait_until(lambda: not s.busy)
@@ -216,12 +216,12 @@ class StudioTests(unittest.TestCase):
         browser.assert_not_called()
 
     def test_video_tries_second_lightricks_model(self):
-        from ltx_video import VideoGenerationError
+        from airdraw.generation.ltx_video import VideoGenerationError
         s = self.studio
         s.load_sample('House')
         image = s.paper.get_sketch()
         s.last_still = (s.revision, image, 'house')
-        with patch('ltx_video.generate_ai_video',
+        with patch('airdraw.generation.ltx_video.generate_ai_video',
                    side_effect=[VideoGenerationError('busy'), (b'video', [image], 24)]) as generate:
             s.generate(True)
             self.wait_until(lambda: not s.busy)
@@ -232,8 +232,8 @@ class StudioTests(unittest.TestCase):
         s = self.studio
         s.load_sample('House')
         image = s.paper.get_sketch()
-        with patch('direct_generation.generate_image', side_effect=RuntimeError('offline')), \
-             patch('ltx_video.generate_ai_video', return_value=(b'video', [image], 24)) as generate:
+        with patch('airdraw.generation.direct_generation.generate_image', side_effect=RuntimeError('offline')), \
+             patch('airdraw.generation.ltx_video.generate_ai_video', return_value=(b'video', [image], 24)) as generate:
             s.generate(True)
             self.wait_until(lambda: not s.busy)
         self.assertEqual(generate.call_args.kwargs['provider'], 'sketch')
@@ -347,8 +347,8 @@ class StudioTests(unittest.TestCase):
         s.load_sample('Airplane')
         s.subject.set('helicopter')
         image = s.paper.get_sketch()
-        with patch('direct_generation.generate_image', return_value=(image, '')) as generate, \
-             patch('ltx_video.generate_ai_video', return_value=(b'video', [image, image], 24)):
+        with patch('airdraw.generation.direct_generation.generate_image', return_value=(image, '')) as generate, \
+             patch('airdraw.generation.ltx_video.generate_ai_video', return_value=(b'video', [image, image], 24)):
             s.generate(True)
             self.wait_until(lambda: not s.busy)
         self.assertEqual(generate.call_args.args[0], 'helicopter')
@@ -377,7 +377,7 @@ class StudioTests(unittest.TestCase):
     def test_stabilized_video_can_be_reversed(self):
         frame = np.zeros((32, 32, 3), np.uint8)
         self.studio.gallery = [('Color-stabilized AI video', [frame, frame], b'video', 24)]
-        with patch('video_reversal.reverse_ai_video', return_value=(b'reversed', [frame, frame], 24)) as reverse:
+        with patch('airdraw.generation.video_reversal.reverse_ai_video', return_value=(b'reversed', [frame, frame], 24)) as reverse:
             self.studio.reverse_ai_clip()
             self.wait_until(lambda: not self.studio.busy)
         reverse.assert_called_once_with(b'video')

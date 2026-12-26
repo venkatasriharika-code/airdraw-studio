@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 import requests
 
-import direct_generation as direct
+import airdraw.generation.direct_generation as direct
 
 
 class DirectGenerationTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class DirectGenerationTests(unittest.TestCase):
     def test_free_image_is_cached_and_copied(self):
         ok, encoded = cv2.imencode('.jpg', self.image)
         response = Mock(status_code=200, headers={'Content-Type': 'image/jpeg'}, content=encoded.tobytes())
-        with patch('direct_generation.requests.get', return_value=response) as get:
+        with patch('airdraw.generation.direct_generation.requests.get', return_value=response) as get:
             first, credit = direct.generate_image('flower', self.image)
             first[:] = 0
             second, _ = direct.generate_image('flower', self.image)
@@ -27,8 +27,8 @@ class DirectGenerationTests(unittest.TestCase):
 
     def test_rate_limit_uses_attributed_reference(self):
         response = Mock(status_code=402)
-        with patch('direct_generation.requests.get', return_value=response), \
-             patch('direct_generation.reference_image', return_value=(self.image, 'CC BY 4.0')):
+        with patch('airdraw.generation.direct_generation.requests.get', return_value=response), \
+             patch('airdraw.generation.direct_generation.reference_image', return_value=(self.image, 'CC BY 4.0')):
             image, credit = direct.generate_image('flower', self.image)
         self.assertTrue(np.array_equal(image, self.image))
         self.assertEqual(credit, 'CC BY 4.0')
@@ -36,8 +36,8 @@ class DirectGenerationTests(unittest.TestCase):
 
     def test_failure_keeps_error_when_no_provider_works(self):
         response = Mock(status_code=429)
-        with patch('direct_generation.requests.get', return_value=response), \
-             patch('direct_generation.reference_image', return_value=None):
+        with patch('airdraw.generation.direct_generation.requests.get', return_value=response), \
+             patch('airdraw.generation.direct_generation.reference_image', return_value=None):
             with self.assertRaisesRegex(RuntimeError, 'drawing is still here'):
                 direct.generate_image('flower', self.image)
 
@@ -52,7 +52,7 @@ class DirectGenerationTests(unittest.TestCase):
         import tempfile
         import zipfile
         from pathlib import Path
-        from video_generation import prepare_video_job
+        from airdraw.generation.video_generation import prepare_video_job
         with tempfile.TemporaryDirectory() as folder:
             job = prepare_video_job('airplane', self.image, Path(folder), credit='CC0')
             with zipfile.ZipFile(job) as bundle:

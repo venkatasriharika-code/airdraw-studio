@@ -8,9 +8,9 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 
-from air_controls import overlay_camera_ink
-from colab_jobs import write_colab_job
-from gesture_machine import GestureStateMachine
+from airdraw.gesture.air_controls import overlay_camera_ink
+from airdraw.generation.colab_jobs import write_colab_job
+from airdraw.gesture.gesture_machine import GestureStateMachine
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,7 +36,7 @@ class DrawingAndColabTests(unittest.TestCase):
         self.assertEqual(machine.update(None), 'pen_up')
 
     def test_every_fingertip_has_a_violet_marker(self):
-        from hand_tracker import HandTracker
+        from airdraw.gesture.hand_tracker import HandTracker
         landmarks = [SimpleNamespace(x=(i % 7 + 1)/9, y=(i // 7 + 1)/5) for i in range(21)]
         result = SimpleNamespace(hand_landmarks=[landmarks])
         frame = np.zeros((250, 360, 3), np.uint8)
@@ -57,7 +57,7 @@ class DrawingAndColabTests(unittest.TestCase):
                 self.assertIn(b'sunflower', job.read('prompt.txt'))
                 decoded = cv2.imdecode(np.frombuffer(job.read('sketch.png'), np.uint8), 1)
                 self.assertTrue(np.array_equal(decoded, sketch))
-        notebook = json.loads((ROOT / 'airdraw_colab.ipynb').read_text(encoding='utf-8'))
+        notebook = json.loads((ROOT / 'notebooks/airdraw_colab.ipynb').read_text(encoding='utf-8'))
         for cell in notebook['cells']:
             if cell['cell_type'] == 'code':
                 compile(''.join(cell['source']), '<colab>', 'exec')

@@ -6,8 +6,8 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 import cv2
 import numpy as np
-from camera_capture import tracking_frame, open_camera
-from free_footage import search, download
+from airdraw.gesture.camera_capture import tracking_frame, open_camera
+from airdraw.generation.free_footage import search, download
 
 class FreeWorkflowTests(unittest.TestCase):
     def test_camera_reports_actual_resolution_and_tracking_is_bounded(self):
@@ -15,7 +15,7 @@ class FreeWorkflowTests(unittest.TestCase):
         camera=Mock()
         camera.isOpened.return_value=True
         camera.read.return_value=(True,frame)
-        with patch('camera_capture.cv2.VideoCapture',return_value=camera) as capture:
+        with patch('airdraw.gesture.camera_capture.cv2.VideoCapture',return_value=camera) as capture:
             cap,_,size=open_camera('Auto')
         self.assertIs(cap,camera)
         self.assertEqual(size,(1280,720))
@@ -24,7 +24,7 @@ class FreeWorkflowTests(unittest.TestCase):
         self.assertIn(1280, capture.call_args.args[2])
 
     def test_1080p_snapshot_export_preserves_native_frame(self):
-        from camera_capture import export_camera_frame
+        from airdraw.gesture.camera_capture import export_camera_frame
         native=np.full((720,1280,3),100,np.uint8)
         result=export_camera_frame(native,'1080p export')
         self.assertEqual(result.shape,(1080,1920,3))
@@ -73,19 +73,19 @@ class FreeWorkflowTests(unittest.TestCase):
         self.assertEqual(search('plane', session)[0]['title'], 'Plane.webm')
 
     def test_job_bundle_and_notebook(self):
-        from free_video_job import export_job
+        from airdraw.generation.free_video_job import export_job
         image=np.zeros((32,32,3),np.uint8)
         studio=Mock()
         studio.last_still=(3,image,'plane'); studio.revision=3
         with tempfile.TemporaryDirectory() as tmp:
             path=str(Path(tmp)/'job.zip')
-            with patch('free_video_job.simpledialog.askstring',return_value='Plane flies'), \
-                 patch('free_video_job.filedialog.asksaveasfilename',return_value=path):
+            with patch('airdraw.generation.free_video_job.simpledialog.askstring',return_value='Plane flies'), \
+                 patch('airdraw.generation.free_video_job.filedialog.asksaveasfilename',return_value=path):
                 export_job(studio,'plane')
             with zipfile.ZipFile(path) as z:
                 self.assertEqual(set(z.namelist()),{'scene.png','prompt.txt'})
                 self.assertEqual(z.read('prompt.txt'),b'Plane flies')
-        nb=json.loads((Path(__file__).resolve().parents[1]/'airdraw_free_video_kaggle.ipynb').read_text(encoding='utf-8'))
+        nb=json.loads((Path(__file__).resolve().parents[1]/'notebooks/airdraw_free_video_kaggle.ipynb').read_text(encoding='utf-8'))
         for cell in nb['cells']:
             if cell['cell_type']=='code':
                 compile(''.join(cell['source']),'<notebook>','exec')
@@ -93,7 +93,7 @@ class FreeWorkflowTests(unittest.TestCase):
     def test_notebook_reads_zip_and_extracted_inputs(self):
         from PIL import Image
         import io
-        nb=json.loads((Path(__file__).resolve().parents[1]/'airdraw_free_video_kaggle.ipynb').read_text(encoding='utf-8'))
+        nb=json.loads((Path(__file__).resolve().parents[1]/'notebooks/airdraw_free_video_kaggle.ipynb').read_text(encoding='utf-8'))
         code=next(''.join(c['source']) for c in nb['cells']
                   if c['cell_type']=='code' and 'bundles = sorted' in ''.join(c['source']))
         with tempfile.TemporaryDirectory() as tmp:
@@ -118,26 +118,26 @@ class FreeWorkflowTests(unittest.TestCase):
             self.assertEqual(scope['motion'],'Plane flies')
 
     def test_motion_suggestions_match_objects(self):
-        from free_video_job import suggest_motion
+        from airdraw.generation.free_video_job import suggest_motion
         self.assertIn('flies',suggest_motion('passenger airplane'))
         self.assertIn('Petals',suggest_motion('sunflower'))
         self.assertNotIn('road',suggest_motion('carpet'))
 
     def test_appearance_priority_job_and_notebook(self):
-        from free_video_job import export_job
+        from airdraw.generation.free_video_job import export_job
         studio = Mock()
         studio.last_still = (1, np.zeros((32, 32, 3), np.uint8), 'cat')
         studio.revision = 1
         with tempfile.TemporaryDirectory() as tmp:
             job = Path(tmp) / 'job.zip'
-            with patch('free_video_job.simpledialog.askstring', return_value='Cat breathes gently'), \
-                 patch('free_video_job.filedialog.asksaveasfilename', return_value=str(job)):
+            with patch('airdraw.generation.free_video_job.simpledialog.askstring', return_value='Cat breathes gently'), \
+                 patch('airdraw.generation.free_video_job.filedialog.asksaveasfilename', return_value=str(job)):
                 export_job(studio, 'cat', preserve_appearance=True)
             with zipfile.ZipFile(job) as bundle:
                 self.assertEqual(bundle.read('appearance.txt'), b'anchored')
                 self.assertEqual(set(bundle.namelist()), {'scene.png', 'prompt.txt', 'appearance.txt'})
             nb = json.loads((Path(__file__).resolve().parents[1] /
-                             'airdraw_free_video_kaggle.ipynb').read_text(encoding='utf-8'))
+                             'notebooks/airdraw_free_video_kaggle.ipynb').read_text(encoding='utf-8'))
             code = next(''.join(c['source']) for c in nb['cells']
                         if c['cell_type'] == 'code' and 'bundles = sorted' in ''.join(c['source']))
             code = code[code.index('root = Path('):code.index('scene = prepare_scene')]
@@ -156,24 +156,24 @@ class FreeWorkflowTests(unittest.TestCase):
 
 
     def test_reference_photo_export(self):
-        from free_video_job import export_job
+        from airdraw.generation.free_video_job import export_job
         import cv2
         with tempfile.TemporaryDirectory() as tmp:
             photo=Path(tmp)/'reference.png'
             job=Path(tmp)/'job.zip'
             cv2.imwrite(str(photo),np.full((64,96,3),120,np.uint8))
             studio=Mock()
-            with patch('free_video_job.filedialog.askopenfilename',return_value=str(photo)), \
-                 patch('free_video_job.simpledialog.askstring',return_value='Plane flies left'), \
-                 patch('free_video_job.filedialog.asksaveasfilename',return_value=str(job)):
+            with patch('airdraw.generation.free_video_job.filedialog.askopenfilename',return_value=str(photo)), \
+                 patch('airdraw.generation.free_video_job.simpledialog.askstring',return_value='Plane flies left'), \
+                 patch('airdraw.generation.free_video_job.filedialog.asksaveasfilename',return_value=str(job)):
                 export_job(studio,'plane',reference_file=True)
             with zipfile.ZipFile(job) as bundle:
                 self.assertEqual(bundle.read('prompt.txt'),b'Plane flies left')
                 self.assertTrue(bundle.read('scene.png').startswith(bytes([137,80,78,71])))
 
     def test_reverse_video_keeps_frames_in_reverse_order(self):
-        from video_reversal import reverse_ai_video
-        from generated_video import decode_video
+        from airdraw.generation.video_reversal import reverse_ai_video
+        from airdraw.generation.generated_video import decode_video
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'input.mp4'
             writer=cv2.VideoWriter(str(path),cv2.VideoWriter_fourcc(*'mp4v'),12,(128,96))
@@ -183,7 +183,7 @@ class FreeWorkflowTests(unittest.TestCase):
                 frame=np.full((96,128,3),color,np.uint8)
                 writer.write(frame)
             writer.release()
-            from audit_video import audit_video
+            from scripts.audit_video import audit_video
             audit = audit_video(path)
             self.assertEqual(audit['frames_read'], 3)
             self.assertFalse(audit['near_static'])

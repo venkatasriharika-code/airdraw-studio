@@ -4,7 +4,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from photo_motion import motion_frames, render_motion
+from airdraw.generation.photo_motion import motion_frames, render_motion
 
 ROOT = Path(__file__).resolve().parents[1]
 

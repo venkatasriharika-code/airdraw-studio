@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from motion_reference import FRAME_COUNT, sample_motion_clip
+from airdraw.generation.motion_reference import FRAME_COUNT, sample_motion_clip
 
 
 class MotionReferenceTests(unittest.TestCase):
@@ -42,21 +42,21 @@ class MotionReferenceTests(unittest.TestCase):
                 sample_motion_clip(path, float('nan'))
 
     def test_export_and_notebook_read_same_sequence(self):
-        from free_video_job import export_motion_reference
+        from airdraw.generation.free_video_job import export_motion_reference
         with tempfile.TemporaryDirectory() as tmp:
             source = self.make_clip(tmp)
             job = Path(tmp) / 'job.zip'
             studio = Mock()
-            with patch('free_video_job.filedialog.askopenfilename', return_value=str(source)), \
-                 patch('free_video_job.simpledialog.askfloat', return_value=0), \
-                 patch('free_video_job.simpledialog.askstring', return_value='Cat turns'), \
-                 patch('free_video_job.filedialog.asksaveasfilename', return_value=str(job)):
+            with patch('airdraw.generation.free_video_job.filedialog.askopenfilename', return_value=str(source)), \
+                 patch('airdraw.generation.free_video_job.simpledialog.askfloat', return_value=0), \
+                 patch('airdraw.generation.free_video_job.simpledialog.askstring', return_value='Cat turns'), \
+                 patch('airdraw.generation.free_video_job.filedialog.asksaveasfilename', return_value=str(job)):
                 export_motion_reference(studio, 'cat')
             with zipfile.ZipFile(job) as bundle:
                 self.assertEqual(bundle.read('appearance.txt'), b'driven')
                 self.assertEqual(len([n for n in bundle.namelist() if n.startswith('motion/')]), 33)
             nb = json.loads((Path(__file__).resolve().parents[1] /
-                             'airdraw_free_video_kaggle.ipynb').read_text(encoding='utf-8'))
+                             'notebooks/airdraw_free_video_kaggle.ipynb').read_text(encoding='utf-8'))
             code = next(''.join(c['source']) for c in nb['cells']
                         if c['cell_type'] == 'code' and 'bundles = sorted' in ''.join(c['source']))
             code = code[code.index('root = Path('):code.index('scene = prepare_scene(scene)')]
@@ -70,7 +70,7 @@ class MotionReferenceTests(unittest.TestCase):
 
     def test_notebook_passes_motion_sequence_to_conditioning(self):
         nb = json.loads((Path(__file__).resolve().parents[1] /
-                         'airdraw_free_video_kaggle.ipynb').read_text(encoding='utf-8'))
+                         'notebooks/airdraw_free_video_kaggle.ipynb').read_text(encoding='utf-8'))
         code = next(''.join(c['source']) for c in nb['cells']
                     if c['cell_type'] == 'code' and 'prompt = motion +' in ''.join(c['source']))
         code = code[:code.index('out = ')]

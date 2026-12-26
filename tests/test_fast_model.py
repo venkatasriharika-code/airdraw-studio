@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import Mock
 
 import torch
-from sketch_classifier import SketchClassifier
+from airdraw.recognition.sketch_classifier import SketchClassifier
 
 
 class FastModelTests(unittest.TestCase):

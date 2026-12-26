@@ -5,8 +5,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from video_consistency import _color_hist, stabilize_frames, stabilize_temporal_colors, stabilize_video
-from motion_guidance import suggest_subtle_motion
+from airdraw.generation.video_consistency import _color_hist, stabilize_frames, stabilize_temporal_colors, stabilize_video
+from airdraw.generation.motion_guidance import suggest_subtle_motion
 
 
 class VideoConsistencyTests(unittest.TestCase):

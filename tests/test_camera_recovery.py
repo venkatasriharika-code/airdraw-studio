@@ -4,7 +4,7 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from camera_capture import is_blank_frame, open_camera
+from airdraw.gesture.camera_capture import is_blank_frame, open_camera
 
 
 class CameraRecoveryTests(unittest.TestCase):
@@ -18,8 +18,8 @@ class CameraRecoveryTests(unittest.TestCase):
         bad.isOpened.return_value = good.isOpened.return_value = True
         bad.read.return_value = (True, np.zeros((48, 64, 3), np.uint8))
         good.read.return_value = (True, np.full((48, 64, 3), 80, np.uint8))
-        with patch('camera_capture.sys.platform', 'win32'), \
-             patch('camera_capture.cv2.VideoCapture', side_effect=[bad, bad, good]):
+        with patch('airdraw.gesture.camera_capture.sys.platform', 'win32'), \
+             patch('airdraw.gesture.camera_capture.cv2.VideoCapture', side_effect=[bad, bad, good]):
             cap, _, size = open_camera()
         self.assertIs(cap, good)
         self.assertEqual(size, (64, 48))

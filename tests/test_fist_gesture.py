@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from gesture_machine import GestureStateMachine
+from airdraw.gesture.gesture_machine import GestureStateMachine
 
 
 def fist_points():
@@ -23,7 +23,7 @@ class FistTests(unittest.TestCase):
     def test_brief_flicker_does_not_cancel_hold(self):
         machine = GestureStateMachine()
         points = fist_points()
-        with patch('gesture_machine.time.time', side_effect=[10, 10.9, 10.95, 11.1]):
+        with patch('airdraw.gesture.gesture_machine.time.time', side_effect=[10, 10.9, 10.95, 11.1]):
             self.assertIsNone(machine.update(points, 'FIST'))
             self.assertIsNone(machine.update(points, 'FIST'))
             self.assertIsNone(machine.update(points, 'OTHER'))

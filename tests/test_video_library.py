@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from demo_sketches import make_sample
-from video_library import choose_clip, load_clip
+from airdraw.ui.demo_sketches import make_sample
+from airdraw.generation.video_library import choose_clip, load_clip
 
 
 @unittest.skipUnless((Path(__file__).resolve().parents[1] / 'assets/videos/library.json').exists(),
