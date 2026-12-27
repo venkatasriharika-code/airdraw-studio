@@ -17,7 +17,9 @@ AirDraw Studio is a Windows desktop app for drawing in the air with hand gesture
 
 ## 🎬 Demo
 
-[▶ Watch the 34-second showcase](docs/AirDraw_Clean.mp4)
+[![AirDraw Studio animated demo preview](docs/airdraw-preview.gif)](docs/AirDraw_Clean.mp4)
+
+[▶ Download the full 34-second video with audio](docs/AirDraw_Clean.mp4) · The animated preview is silent.
 
 <p align="center">
   <img src="docs/drawing.png" alt="Live hand tracking while drawing in AirDraw Studio" width="100%">
